@@ -31,7 +31,7 @@ const SPANISH_MONTHS: Record<string, string> = {
 export function getSiteUrl(site?: URL | string): URL {
   if (site instanceof URL) return site;
   if (typeof site === "string" && site.length > 0) return new URL(site);
-  return new URL("https://odalexistorres.com");
+  return new URL("https://odalexistorres.vercel.app");
 }
 
 export function normalizeCanonicalUrl(pathname: string, site?: URL | string): string {

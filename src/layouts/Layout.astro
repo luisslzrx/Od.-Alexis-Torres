@@ -3,42 +3,111 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
+import CookieBanner from '../components/CookieBanner.astro';
+import { SITE_CONFIG } from '../config/seo';
+import { normalizeCanonicalUrl, resolveAssetUrl } from '../utils/seo';
 
 interface Props {
 	title?: string;
 	description?: string;
 	keywords?: string;
 	canonical?: string;
+	ogImage?: string;
+	ogImageAlt?: string;
+	ogType?: 'website' | 'article';
+	publishedTime?: string;
+	modifiedTime?: string;
+	articleSection?: string;
+	author?: string;
+	noindex?: boolean;
+	structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
 const {
-	title = 'Dentista en Xalapa, Veracruz | Alexis Torres',
-	description = 'Dentista en Xalapa, Veracruz. Alexis Torres ofrece atención dental profesional y tratamientos personalizados para cuidar tu salud y sonrisa. Agenda tu cita.',
-	keywords = 'dentista en Xalapa, odontólogo en Xalapa, dentista Xalapa Veracruz, consultorio dental en Xalapa, servicios dentales en Xalapa',
-	canonical = '/',
+	title = SITE_CONFIG.defaultTitle,
+	description = SITE_CONFIG.defaultDescription,
+	keywords = SITE_CONFIG.defaultKeywords,
+	canonical,
+	ogImage = SITE_CONFIG.defaultOgImage,
+	ogImageAlt = SITE_CONFIG.defaultOgImageAlt,
+	ogType = 'website',
+	publishedTime,
+	modifiedTime,
+	articleSection,
+	author = SITE_CONFIG.name,
+	noindex = false,
+	structuredData,
 } = Astro.props;
-import CookieBanner from '../components/CookieBanner.astro';
+
+const canonicalUrl = normalizeCanonicalUrl(canonical ?? Astro.url.pathname, Astro.site);
+const ogImageUrl = resolveAssetUrl(ogImage, Astro.site);
+const robotsContent = noindex
+	? 'noindex, nofollow'
+	: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+const schemas = structuredData
+	? Array.isArray(structuredData)
+		? structuredData
+		: [structuredData]
+	: [];
 ---
 
 <!doctype html>
-<html lang="es" class="scroll-smooth">
+<html lang="es-MX" class="scroll-smooth">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<link rel="icon" type="image/png" href="/logo.png" />
+		<link rel="apple-touch-icon" href="/logo.png" />
+		<link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 		<meta name="generator" content={Astro.generator} />
+		<meta name="theme-color" content={SITE_CONFIG.themeColor} />
+
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<meta name="keywords" content={keywords} />
-		<link rel="canonical" href={canonical} />
+		<meta name="author" content={author} />
+		<meta name="robots" content={robotsContent} />
+		{!noindex && <link rel="canonical" href={canonicalUrl} />}
+
+		<!-- Geo / Local SEO -->
+		<meta name="geo.region" content="MX-VER" />
+		<meta name="geo.placename" content="Xalapa, Veracruz" />
+
+		<!-- Open Graph -->
+		<meta property="og:locale" content={SITE_CONFIG.locale} />
+		<meta property="og:site_name" content={SITE_CONFIG.name} />
+		<meta property="og:type" content={ogType} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
-		<meta property="og:type" content="website" />
-		<meta property="og:image" content="/images/banner.webp" />
+		{!noindex && <meta property="og:url" content={canonicalUrl} />}
+		<meta property="og:image" content={ogImageUrl} />
+		<meta property="og:image:alt" content={ogImageAlt} />
+		{ogType === 'article' && publishedTime && (
+			<meta property="article:published_time" content={publishedTime} />
+		)}
+		{ogType === 'article' && (modifiedTime || publishedTime) && (
+			<meta property="article:modified_time" content={modifiedTime || publishedTime} />
+		)}
+		{ogType === 'article' && articleSection && (
+			<meta property="article:section" content={articleSection} />
+		)}
+		{ogType === 'article' && author && (
+			<meta property="article:author" content={author} />
+		)}
+
+		<!-- Twitter / X -->
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
-		<meta name="twitter:image" content="/images/banner.webp" />
+		<meta name="twitter:image" content={ogImageUrl} />
+		<meta name="twitter:image:alt" content={ogImageAlt} />
+
+		<!-- Datos estructurados JSON-LD -->
+		{schemas.map((schema) => (
+			<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+		))}
+
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet" />

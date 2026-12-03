@@ -9,13 +9,17 @@ import Servicios from "../components/sections/Servicios.astro";
 import Testimonios from "../components/sections/Testimonios.astro";
 import Blog from "../components/sections/Blog.astro";
 import Formulario from "../components/sections/Formulario.astro";
+import { buildDentistSchema } from "../utils/seo";
+
+const structuredData = buildDentistSchema(Astro.site);
 ---
 
 <Layout
   title="Dentista en Xalapa, Veracruz | Alexis Torres"
   description="Dentista en Xalapa, Veracruz. Alexis Torres ofrece atención dental profesional y tratamientos personalizados para cuidar tu salud y sonrisa. Agenda tu cita."
-  keywords="dentista en Xalapa, odontólogo en Xalapa, dentista Xalapa Veracruz, consultorio dental en Xalapa, servicios dentales en Xalapa"
+  keywords="dentista en Xalapa, odontólogo en Xalapa, dentista Xalapa Veracruz, consultorio dental en Xalapa, servicios dentales en Xalapa, limpieza dental Xalapa, blanqueamiento dental Xalapa, resinas dentales Xalapa"
   canonical="/"
+  structuredData={structuredData}
 >
   <Hero />
   <Banner />

@@ -1,10 +1,33 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { SITE_CONFIG } from "../config/seo";
+import { buildBreadcrumbSchema, normalizeCanonicalUrl } from "../utils/seo";
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: "Política de Privacidad y Gestión de Cookies",
+    description:
+      "Política de Privacidad, Uso de Cookies y Declaración de Tecnologías e Inteligencia Artificial en el sitio web del Odontólogo Alexis Torres.",
+    url: normalizeCanonicalUrl("/politica-de-privacidad", Astro.site),
+    inLanguage: SITE_CONFIG.language,
+  },
+  buildBreadcrumbSchema(
+    [
+      { name: "Inicio", path: "/" },
+      { name: "Política de Privacidad y Cookies", path: "/politica-de-privacidad" },
+    ],
+    Astro.site
+  ),
+];
 ---
 
 <Layout
   title="Política de Privacidad y Cookies | Od. Alexis Torres"
   description="Política de Privacidad, Uso de Cookies y Declaración de Tecnologías e Inteligencia Artificial en el sitio web del Odontólogo Alexis Torres."
+  canonical="/politica-de-privacidad"
+  structuredData={structuredData}
 >
   <div class="w-full bg-slate-50 pt-28 sm:pt-36 pb-20 md:pb-28">
     <div class="mx-auto max-w-4xl px-4 sm:px-6 md:px-8">

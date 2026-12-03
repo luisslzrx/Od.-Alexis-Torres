@@ -1,5 +1,10 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import {
+  buildBlogPostingSchema,
+  buildBreadcrumbSchema,
+  parseSpanishDateToISO,
+} from "../../utils/seo";
 
 export async function getStaticPaths() {
   const posts = import.meta.glob("../../content/blog/*.md", { eager: true });
@@ -15,6 +20,43 @@ export async function getStaticPaths() {
 const { post, slug } = Astro.props;
 const { Content, frontmatter } = post;
 
+const isoDate = parseSpanishDateToISO(frontmatter.date);
+const postDescription =
+  frontmatter.description ||
+  "Artículo del blog del Odontólogo Alexis Torres en Xalapa, Ver.";
+const postKeywords = [
+  frontmatter.tag,
+  "dentista en Xalapa",
+  "odontólogo en Xalapa",
+  "salud bucal",
+  "Od. Alexis Torres",
+]
+  .filter(Boolean)
+  .join(", ");
+
+const structuredData = [
+  buildBlogPostingSchema(
+    {
+      title: frontmatter.title,
+      description: postDescription,
+      slug: slug || "",
+      image: frontmatter.image,
+      author: frontmatter.author,
+      date: frontmatter.date,
+      tag: frontmatter.tag,
+    },
+    Astro.site
+  ),
+  buildBreadcrumbSchema(
+    [
+      { name: "Inicio", path: "/" },
+      { name: "Blog", path: "/blog" },
+      { name: frontmatter.title, path: `/blog/${slug}` },
+    ],
+    Astro.site
+  ),
+];
+
 // Obtener otros artículos para la sección de recomendaciones
 const allPosts = import.meta.glob("../../content/blog/*.md", { eager: true });
 const relatedPosts = Object.entries(allPosts)
@@ -28,7 +70,16 @@ const relatedPosts = Object.entries(allPosts)
 
 <Layout
   title={`${frontmatter.title} | Od. Alexis Torres`}
-  description={frontmatter.description || "Artículo del blog del Odontólogo Alexis Torres en Xalapa, Ver."}
+  description={postDescription}
+  keywords={postKeywords}
+  canonical={`/blog/${slug}`}
+  ogType="article"
+  ogImage={frontmatter.image}
+  ogImageAlt={frontmatter.title}
+  publishedTime={isoDate}
+  articleSection={frontmatter.tag}
+  author={frontmatter.author}
+  structuredData={structuredData}
 >
   <article class="w-full bg-white pt-32 pb-24 md:pt-36 md:pb-32">
     <!-- Header del post -->

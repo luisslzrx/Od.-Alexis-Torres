@@ -1,5 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import { SITE_CONFIG } from "../../config/seo";
+import { buildBreadcrumbSchema, normalizeCanonicalUrl } from "../../utils/seo";
 
 const rawPosts = import.meta.glob("../../content/blog/*.md", { eager: true });
 const posts = Object.entries(rawPosts).map(([path, post]: [string, any]) => {
@@ -9,11 +11,37 @@ const posts = Object.entries(rawPosts).map(([path, post]: [string, any]) => {
     ...post.frontmatter,
   };
 });
+
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: "Blog de Odontología y Cuidado Dental | Od. Alexis Torres",
+    description:
+      "Consejos, recomendaciones y guías de salud oral escritas por el Odontólogo Alexis Torres en Xalapa, Ver.",
+    url: normalizeCanonicalUrl("/blog", Astro.site),
+    inLanguage: SITE_CONFIG.language,
+    publisher: {
+      "@type": "Organization",
+      name: SITE_CONFIG.legalName,
+    },
+  },
+  buildBreadcrumbSchema(
+    [
+      { name: "Inicio", path: "/" },
+      { name: "Blog", path: "/blog" },
+    ],
+    Astro.site
+  ),
+];
 ---
 
 <Layout
   title="Blog de Salud Bucal y Estética Dental | Od. Alexis Torres"
   description="Consejos, recomendaciones y guías de salud oral escritas por el Odontólogo Alexis Torres en Xalapa, Ver."
+  keywords="blog dental Xalapa, salud bucal, prevención dental, blanqueamiento dental, limpieza dental, consejos odontólogo Xalapa"
+  canonical="/blog"
+  structuredData={structuredData}
 >
   <div class="w-full bg-slate-50 pt-32 pb-24 md:pt-36 md:pb-32 min-h-screen">
     <div class="mx-auto max-w-7xl px-6 md:px-14">
